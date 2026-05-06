@@ -1,0 +1,71 @@
+<div class="form-container">
+  <div class="header-actions">
+    <div>
+      <button class="back-link" routerLink="/users">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+        </svg>
+        Back to Users
+      </button>
+      <h1>{{ isEditMode ? 'Edit User' : 'Add New User' }}</h1>
+      <p class="subtitle">{{ isEditMode ? 'Update team member details' : 'Create a new team member to assign tasks to' }}</p>
+    </div>
+  </div>
+
+  <div class="card form-card">
+    @if (loadingData) {
+      <div style="text-align: center; padding: 40px;">
+        <span class="spinner-small" style="border-top-color: var(--primary-color);"></span> Loading...
+      </div>
+    } @else {
+      <form [formGroup]="userForm" (ngSubmit)="onSubmit()">
+        
+        <div class="form-group">
+          <label for="name">Full Name</label>
+          <input 
+            id="name" 
+            type="text" 
+            formControlName="name" 
+            placeholder="e.g., John Doe"
+            [ngClass]="{ 'is-invalid': f['name'].touched && f['name'].invalid }"
+          >
+          @if (f['name'].touched && f['name'].errors?.['required']) {
+            <div class="error-msg">Name is required</div>
+          }
+          @if (f['name'].touched && f['name'].errors?.['minlength']) {
+            <div class="error-msg">Name must be at least 3 characters long</div>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <input 
+            id="email" 
+            type="email" 
+            formControlName="email" 
+            placeholder="e.g., john@example.com"
+            [ngClass]="{ 'is-invalid': f['email'].touched && f['email'].invalid }"
+          >
+          @if (f['email'].touched && f['email'].errors?.['required']) {
+            <div class="error-msg">Email is required</div>
+          }
+          @if (f['email'].touched && f['email'].errors?.['email']) {
+            <div class="error-msg">Must be a valid email address</div>
+          }
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" routerLink="/users">Cancel</button>
+          <button type="submit" class="btn btn-primary" [disabled]="submitting">
+            @if (submitting) {
+              <span class="spinner-small"></span> {{ isEditMode ? 'Updating' : 'Creating' }}
+            } @else {
+              {{ isEditMode ? 'Update User' : 'Create User' }}
+            }
+          </button>
+        </div>
+
+      </form>
+    }
+  </div>
+</div>

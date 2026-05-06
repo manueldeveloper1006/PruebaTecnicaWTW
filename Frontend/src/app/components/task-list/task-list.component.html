@@ -1,0 +1,78 @@
+<div class="header-actions">
+  <div>
+    <h1>Task Board</h1>
+    <p class="subtitle">Manage and track your team's tasks</p>
+  </div>
+  <button class="btn btn-primary" routerLink="/tasks/new">
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+    </svg>
+    New Task
+  </button>
+</div>
+
+<div class="filters">
+  <button [class.active]="currentFilter === 'All'" (click)="applyFilter('All')">All Tasks</button>
+  <button [class.active]="currentFilter === 'Pending'" (click)="applyFilter('Pending')">Pending</button>
+  <button [class.active]="currentFilter === 'In Progress'" (click)="applyFilter('In Progress')">In Progress</button>
+  <button [class.active]="currentFilter === 'Done'" (click)="applyFilter('Done')">Done</button>
+</div>
+
+@if (loading) {
+  <div class="loading-state">
+    <div class="spinner"></div>
+    <p>Loading tasks...</p>
+  </div>
+} @else if (filteredTasks.length === 0) {
+  <div class="empty-state">
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+    </svg>
+    <h3>No tasks found</h3>
+    <p>Get started by creating a new task.</p>
+  </div>
+} @else {
+  <div class="task-grid">
+    @for (task of filteredTasks; track task.id) {
+      <div class="task-card card">
+        <div class="task-header">
+          <div style="display: flex; gap: 8px;">
+            <span class="badge" [ngClass]="getStatusClass(task.status)">{{ task.status }}</span>
+            @if (getPriority(task.metadata)) {
+              <span class="badge" [ngClass]="getPriorityClass(getPriority(task.metadata))">
+                {{ getPriority(task.metadata) }}
+              </span>
+            }
+          </div>
+          <div class="task-actions dropdown">
+            <button class="icon-btn">
+               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z" />
+               </svg>
+            </button>
+            <div class="dropdown-content">
+              <a (click)="changeStatus(task, 'Pending')">Mark Pending</a>
+              <a (click)="changeStatus(task, 'In Progress')">Mark In Progress</a>
+              <a (click)="changeStatus(task, 'Done')">Mark Done</a>
+            </div>
+          </div>
+        </div>
+        <h3 class="task-title">{{ task.title }}</h3>
+        <div class="task-footer">
+          <div class="assignee">
+            <div class="avatar">{{ task.userName ? task.userName.charAt(0).toUpperCase() : '?' }}</div>
+            <span>{{ task.userName || 'Unassigned' }}</span>
+          </div>
+          <div class="date-info" style="text-align: right; font-size: 0.85rem; color: var(--text-muted);">
+            @if (getEstimatedDate(task.metadata)) {
+              <div style="color: var(--primary-color); font-weight: 500;">
+                Estimated Delivery: {{ getEstimatedDate(task.metadata) | date:'mediumDate' }}
+              </div>
+            }
+            <div>Created: {{ task.createdAt | date:'mediumDate' }}</div>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+}

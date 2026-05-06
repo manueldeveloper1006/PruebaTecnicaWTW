@@ -1,0 +1,118 @@
+<div class="form-container">
+  <div class="header-actions">
+    <div>
+      <button class="back-link" routerLink="/tasks">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+        </svg>
+        Back to Tasks
+      </button>
+      <h1>Create New Task</h1>
+      <p class="subtitle">Assign a new task to a team member</p>
+    </div>
+  </div>
+
+  <div class="card form-card">
+    <form [formGroup]="taskForm" (ngSubmit)="onSubmit()">
+      
+      <div class="form-group">
+        <label for="title">Task Title</label>
+        <input 
+          id="title" 
+          type="text" 
+          formControlName="title" 
+          placeholder="e.g., Update database schema"
+          [ngClass]="{ 'is-invalid': f['title'].touched && f['title'].invalid }"
+        >
+        @if (f['title'].touched && f['title'].errors?.['required']) {
+          <div class="error-msg">Title is required</div>
+        }
+        @if (f['title'].touched && f['title'].errors?.['minlength']) {
+          <div class="error-msg">Title must be at least 3 characters long</div>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="userId">Assign To</label>
+        <select 
+          id="userId" 
+          formControlName="userId"
+          [ngClass]="{ 'is-invalid': f['userId'].touched && f['userId'].invalid }"
+        >
+          <option value="" disabled selected>Select a user</option>
+          @for (user of users; track user.id) {
+            <option [value]="user.id">{{ user.name }} ({{ user.email }})</option>
+          }
+        </select>
+        @if (loadingUsers) {
+          <small class="help-text text-primary">Loading users...</small>
+        }
+        @if (f['userId'].touched && f['userId'].errors?.['required']) {
+          <div class="error-msg">You must assign a user</div>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="priority">Priority</label>
+        <select 
+          id="priority" 
+          formControlName="priority"
+        >
+          <option value="High">High</option>
+          <option value="Medium">Medium</option>
+          <option value="Normal">Normal</option>
+          <option value="Low">Low</option>
+        </select>
+        <small class="help-text">This will be stored dynamically in the JSON Metadata column.</small>
+      </div>
+
+      <div class="form-group">
+        <label for="dueDate">Estimated Completion Date</label>
+        <input 
+          id="dueDate" 
+          type="date" 
+          formControlName="dueDate"
+          [ngClass]="{ 'is-invalid': f['dueDate'].touched && f['dueDate'].invalid }"
+        >
+        @if (f['dueDate'].touched && f['dueDate'].errors?.['required']) {
+          <div class="error-msg">Estimated completion date is required</div>
+        }
+        <small class="help-text">This will be stored dynamically in the JSON Metadata column.</small>
+      </div>
+
+      <!-- <div class="form-group">
+        <label for="tags">Custom Tags (Optional)</label>
+        <input 
+          id="tags" 
+          type="text" 
+          formControlName="tags" 
+          placeholder="e.g., Frontend, UI, Urgent"
+        >
+        <small class="help-text">Comma-separated values to categorize the task.</small>
+      </div> -->
+
+      <div class="form-group">
+        <label for="metadata">Additional Notes (Optional)</label>
+        <textarea 
+          id="metadata" 
+          formControlName="metadata" 
+          rows="4" 
+          placeholder="Any extra details or context..."
+        ></textarea>
+        <small class="help-text">These notes will be saved as JSON metadata in the database.</small>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn btn-secondary" routerLink="/tasks">Cancel</button>
+        <button type="submit" class="btn btn-primary" [disabled]="submitting || loadingUsers">
+          @if (submitting) {
+            <span class="spinner-small"></span> Creating
+          } @else {
+            Create Task
+          }
+        </button>
+      </div>
+
+    </form>
+  </div>
+</div>

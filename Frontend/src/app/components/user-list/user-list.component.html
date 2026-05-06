@@ -1,0 +1,40 @@
+<div class="list-container">
+  <div class="header-actions">
+    <div>
+      <h1>Team Members</h1>
+      <p class="subtitle">Manage all users assigned to tasks</p>
+    </div>
+    <a routerLink="/users/new" class="btn btn-primary">+ Add User</a>
+  </div>
+
+  @if (loading) {
+    <div class="card empty-state">
+      <div class="spinner"></div>
+      <p>Loading team members...</p>
+    </div>
+  } @else if (users.length === 0) {
+    <div class="card empty-state">
+      <h3>No users found</h3>
+      <p>Get started by adding a new team member.</p>
+      <a routerLink="/users/new" class="btn btn-primary" style="margin-top: 16px;">+ Add User</a>
+    </div>
+  } @else {
+    <div class="user-grid">
+      @for (user of users; track user.id) {
+        <div class="card user-card">
+          <div class="user-header">
+            <div class="avatar">{{ user.name.charAt(0).toUpperCase() }}</div>
+            <div class="user-info">
+              <h3>{{ user.name }}</h3>
+              <p>{{ user.email }}</p>
+            </div>
+          </div>
+          <div class="user-actions">
+            <button class="btn btn-secondary btn-sm" [routerLink]="['/users/edit', user.id]">Edit</button>
+            <button class="btn btn-danger btn-sm" (click)="deleteUser(user.id, user.name)">Delete</button>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>
